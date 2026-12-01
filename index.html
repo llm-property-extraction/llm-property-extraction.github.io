@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Does an LLM Know about a Corgi?</title>
+<meta name="description" content="Discovering interpretable, class-defining visual properties with LLMs through self-guided counterexample reasoning.">
+<meta property="og:title" content="What Does an LLM Know about a Corgi?">
+<meta property="og:description" content="Discovering Interpretable Visual Properties through Self-Guided Counterexample Reasoning">
+<meta property="og:image" content="img/paper/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/corgi-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container">
+    <a class="brand" href="#top"><img class="brand-mark" src="img/corgi-icon.png" alt="" width="32" height="32"><span class="brand-text">What Does an LLM Know about a Corgi?</span></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#explorer">Explorer</a>
+      <a href="#human">Human study</a>
+      <a href="#results">Results</a>
+      <a href="#applications">Applications</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <div class="container">
+      <h1 class="title"><span class="nowrap"><img class="title-icon" src="img/corgi-icon.png" alt="" width="64" height="64">What Does</span> an LLM Know about a <span class="hl-word">Corgi</span>?</h1>
+      <p class="subtitle">Discovering Interpretable Visual Properties through Self-Guided Counterexample Reasoning</p>
+      <p class="authors">Anonymous Authors</p>
+      <p class="venue">Paper under review</p>
+      <div class="links">
+        <span class="btn soon" aria-disabled="true" title="Available after review">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+          Paper <span class="soon-tag">soon</span></span>
+        <span class="btn soon" aria-disabled="true" title="Available after review">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>
+          Supplementary <span class="soon-tag">soon</span></span>
+        <span class="btn soon" aria-disabled="true" title="Available after review">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
+          Code <span class="soon-tag">soon</span></span>
+        <a class="btn primary" href="#explorer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Explore properties</a>
+      </div>
+    </div>
+    <div class="teaser">
+      <figure class="figure-card" style="margin:0">
+        <img src="img/paper/teaser.jpg" alt="The property set discovered for a corgi, with applications to repairing generations and mixing concepts." width="2000" height="717">
+        <figcaption class="figcap">Given an input description (e.g., <i>“a corgi”</i>) we use an LLM to discover a set of class-defining properties (e.g., <i>“P4: the ears are triangular”</i>). These interpretable properties allow us to identify failures in visual generations and repair them (right, top). Further, we can create hybrid concepts that better mix attributes compared to generating from a prompt alone (right, bottom).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec ruled" id="abstract">
+    <div class="container narrow abstract">
+      <p class="kicker">Abstract</p>
+      <h2 class="h">What are the visual properties of a corgi?</h2>
+      <p>The classical view defines a concept by a set of properties that together determine class membership. For instance, to distinguish a corgi from other types of dogs, a person might check that “its legs are short” or “its body is elongated”. We investigate whether LLMs can discover class-defining property sets from a text description. A property set can fail to define a class by either being too permissive or too restrictive. Thus, our approach iteratively asks an LLM to propose counterexamples that expose missing or overly restrictive properties. A non-member that satisfies the set indicates a new property should be added, while a valid member that violates a property indicates that the property should be relaxed. We direct the LLM to express each property in a predicate logic DSL, so we can simplify the set and identify logical issues (e.g. contradictions). On visual concepts from four domains we show that our algorithm produces human-interpretable properties that determine class membership more accurately than zero-shot classification alternatives. Checking interpretable properties provides an explanation behind each membership decision. We find that this supports applications including verification and repair of generated visual content and hybrid-concept generation.</p>
+    </div>
+  </section>
+
+  <section class="sec ruled" id="method">
+    <div class="container">
+      <p class="kicker">Method</p>
+      <h2 class="h">Counterexample-guided property discovery</h2>
+      <div class="narrow intro">
+        <p>How can we use an LLM to discover a class-defining property set? One way is to ask an LLM directly for a set of necessary and sufficient properties. However, the generated set may fail to satisfy either condition (necessity or sufficiency). Consider the possible failure modes when defining a corgi. If the set leaves out a needed property, it won’t be sufficient (e.g. another dog breed might satisfy all of the properties). On the other hand, the set might include properties that are not necessary (e.g. not all valid corgis have a tan coat). To identify such failures, we take inspiration from the philosophical tradition of conceptual analysis and use counterexamples to challenge the correctness of a proposed concept definition.</p>
+      </div>
+      <figure class="figure-card" style="margin:26px 0 30px">
+        <img src="img/paper/pipeline.png" alt="Pipeline: initial property generation, counterexample generation, property updates, and logical analysis, repeated in a loop." width="2000" height="233">
+        <figcaption class="figcap"><b>Our counterexample-driven property generation pipeline.</b> Given a text input of the target class, our pipeline first generates a set of initial properties, from which we iteratively generate counterexamples, update the properties based on the discovered counterexamples, and analyze the set utilizing formal logical verification tools. This loop repeats until the LLM cannot identify new counterexamples (up to a max iterations limit).</figcaption>
+      </figure>
+      <div class="narrow intro">
+        <p>Our method starts from a text description of a class and asks an LLM to propose an initial property set. We then iteratively refine this set by asking the LLM to propose two types of counterexamples. <b>Necessity counterexamples</b> are valid instances of the class that violate one or more of the generated properties. <b>Sufficiency counterexamples</b> are invalid instances that satisfy all of the generated properties. When the LLM identifies a necessity counterexample, this reveals that some property is overly restrictive, so we task the LLM with relaxing the property so the instance is included. When the LLM identifies a sufficiency counterexample, this reveals that the set is too loose, so we task the LLM with producing a new property so the instance is excluded. To encourage the LLM to carefully consider the class decision boundary, we instruct it to propose both near-miss classes (a dachshund) and perturbations of typical members that make them invalid (a corgi with a pair of wings) when creating counterexamples.</p>
+      </div>
+      <figure class="figure-card fig-narrow" style="margin:26px auto 0">
+        <img src="img/paper/fig8_counterexamples.png" alt="For a Pembroke corgi: two sufficiency counterexamples (a Tasmanian devil and a raccoon dog) that satisfy every property but are not corgis, and a necessity counterexample (a black corgi) that is a corgi but violates a property, each with the property update it leads to." width="1173" height="704">
+        <figcaption class="figcap"><b>Counterexample search and property updates.</b> Given a set of current properties, our pipeline identifies sufficiency and necessity counterexamples to update and suggest new properties.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec ruled" id="explorer">
+    <div class="container">
+      <p class="kicker">Interactive explorer</p>
+      <h2 class="h">Explore the discovered property sets</h2>
+      <div class="help">
+        <p>We show final extracted properties set for a few classes. Click <b>Show process</b> to replay the search iteration by iteration, and click an iteration's label to fold it. Click a counterexample to read its description and outline the properties added to address it (a property lists what it addresses as <code>→ C1</code>). Click a property to see the necessity counterexamples that relaxed it, or a final-set property to jump to the iteration that added it.</p>
+      </div>
+      <div class="legend">
+        <span><span class="tag">necessity check</span> relaxed so that every typical member satisfies it</span>
+        <span><span class="tag">redundant</span> implied by other properties; removed</span>
+        <span><span class="tag">tautology</span> no constraint holds for every typical member; removed</span>
+        <span><span class="ps">subject</span>&nbsp;/&nbsp;<span class="pa">attribute</span></span>
+      </div>
+      <div class="tabs class-tabs" data-sync="class"></div>
+      <div id="stage" class="stage"></div>
+    </div>
+  </section>
+
+  <section class="sec ruled" id="human">
+    <div class="container">
+      <p class="kicker">Human alignment</p>
+      <h2 class="h">Do the properties match how people describe a class?</h2>
+      <div class="help">
+        <p>We analyze if our extracted properties align with how people would describe the class. Our discovered properties generally align with human-identified characteristics, and incorporating seed properties and counterexamples further improves this alignment. We show the five most common properties for each.</p>
+        <p><b>Unseeded</b>: participants described the class on their own.<br><b>Seeded</b>: participants were given seed properties and a counterexample, and asked to list properties that rule it out.</p>
+      </div>
+      <div id="human-host"></div>
+    </div>
+  </section>
+
+  <section class="sec ruled" id="results">
+    <div class="container">
+      <p class="kicker">Results</p>
+      <h2 class="h">Properties can determine class membership</h2>
+      <p class="lead narrow">We evaluate the discovered properties in a discriminative setting: how well do they separate instances of a target class from those that are not? Given the extracted properties, we have a VLM-judge evaluate each image, and consider an instance is a member only if it satisfies every property.</p>
+
+      <figure class="figure-card" style="margin:0">
+        <img src="img/paper/datasets.jpg" alt="Example within-class, close-class, and perturbed instances for a gorilla, a police cruiser, a Japanese maneki-neko, and a violet-coated corgi with wings." width="2000" height="251">
+        <figcaption class="figcap"><b>Dataset composition.</b> Natural images (ImageNet), 3D models (Objaverse), culture-specific objects (Wikimedia Commons), and fantastical objects (generated), 20 classes each. Every class has a balanced test set of 40 positives and 40 negatives: 20 visually similar close-class instances retrieved with CLIP, and 20 structurally perturbed instances made with an image editing model (e.g., an oversized leg or a missing door).</figcaption>
+      </figure>
+
+      <h3 class="h">Classification accuracy</h3>
+      <figure class="figure-card fig-table" style="margin:0 auto">
+        <img src="img/paper/table1.png" alt="Table 1: classification accuracy. Class Name (CLIP) 0.69, 0.71, 0.69, 0.73; Classification by Description 0.68, 0.69, 0.68, 0.72; LaZSL 0.66, 0.71, 0.68, 0.70; VLM Judging 0.73, 0.71, 0.73, 0.75; Ours 0.78, 0.72, 0.75, 0.76 on ImageNet, Objaverse, Culture, and Fantasy." width="1198" height="331">
+        <figcaption class="figcap"><b>Classification accuracy</b> across four visual domains: natural images (ImageNet), 3D object renders (Objaverse), culture-specific objects (Wikimedia Commons), and fantasy objects (generated), each containing 20 classes. Our discovered properties enable more accurate class membership discrimination than the baselines across all four domains.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec ruled" id="applications">
+    <div class="container">
+      <p class="kicker">Applications</p>
+      <h2 class="h">Properties as verifiable specifications</h2>
+      <p class="lead narrow">Given our human-interpretable properties that capture distinctive visual characteristics of a concept, we can use the properties to verify and repair generations, rank them, and mix concepts for hybrid generations.</p>
+
+      <h3 class="h" id="repair">Property-guided verification and repair</h3>
+      <div class="medium-tabs" id="medium-tabs" role="tablist" aria-label="Medium"></div>
+      <div id="edit-host"></div>
+
+      <h3 class="h" id="ranking">Ranking generations</h3>
+      <figure class="figure-card" style="margin:0">
+        <img src="img/paper/ranking.jpg" alt="Blender generations of a crab, a fish, a strawberry, and a dragonfly, and SVG generations of a windmill, a carousel, a giraffe, and a unicorn, from several models, each ranked by the share of discovered properties it satisfies." width="2000" height="1076">
+        <figcaption class="figcap"><b>Ranking with properties.</b> We rank generated assets based on the proportion of discovered properties they satisfy. Note that some generations achieve identical property satisfaction rates (e.g., those ranked first and second).</figcaption>
+      </figure>
+
+      <h3 class="h" id="mixing">Concept mixing</h3>
+      <div id="mix-host" class="mix-grid" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+</main>
+
+
+<div id="lightbox" class="lightbox" hidden><img alt=""></div>
+
+<script src="static/js/data.js"></script>
+<script src="static/js/explorer.js"></script>
+<script src="static/js/site.js"></script>
+</body>
+</html>
