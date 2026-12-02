@@ -437,7 +437,9 @@
       card.appendChild(el("div", "name", m.name));
       card.appendChild(highlighted(m.prompt, m.terms));
       var two = el("div", "two");
-      two.append(fig(m.img_prompt, m.name + " from the prompt only", "Prompt only"), fig(m.img_props, m.name + " from the properties", "Properties (ours)"));
+      var ours = fig(m.img_props, m.name + " from the properties", "Properties (ours)");
+      ours.querySelector(".cap").classList.add("bold");
+      two.append(fig(m.img_prompt, m.name + " from the prompt only", "Prompt only"), ours);
       card.appendChild(two);
       var bar = el("div", "plists"), lists = [];
       m.properties.forEach(function (p, i) {
