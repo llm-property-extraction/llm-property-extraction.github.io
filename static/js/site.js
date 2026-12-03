@@ -8,9 +8,9 @@
     return e;
   }
 
-  // the repairs in three sections, Image, Blender, SVG (two cards to a row); the buttons jump to each
-  var mt = document.getElementById("medium-tabs"), host = document.getElementById("edit-host");
-  if (mt && host) {
+  // the repairs in three sections, Image, Blender, SVG (two cards to a row)
+  var host = document.getElementById("edit-host");
+  if (host) {
     var groups = {}, ORDER = ["Image", "Blender", "SVG"];
     var cards = [];
     Array.prototype.slice.call(host.querySelectorAll(".edit-grid.images .card")).forEach(function (c) { cards.push([c, "Image"]); });
@@ -30,10 +30,6 @@
     ORDER.forEach(function (m) {
       if (!groups[m].lastChild.children.length) return;
       host.appendChild(groups[m]);
-      var b = el("button", "", m);
-      b.type = "button";
-      b.addEventListener("click", function () { groups[m].scrollIntoView({ behavior: "smooth", block: "start" }); });
-      mt.appendChild(b);
     });
   }
 
